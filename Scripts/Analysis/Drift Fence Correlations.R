@@ -2,7 +2,11 @@
 library(tidyverse)
 library(ggpubr)
 library(writexl)
+library(readxl)
+library(lmerTest)
+library(rsq)
 df <- read_csv("Data/Larval_Correlations_Sum_Density.csv")
+df2 <- read_excel("Data/Larval_Correlations_Same_Names.xlsx", sheet = 1)
 
 #Subsetting the data by year
 data2021 <- df %>%
@@ -177,6 +181,12 @@ all_years <- lm(log(Drift_Fence_Actual_Count+1) ~ log(Metamorph_Estimate+1), dat
 summary(all_years)
 df$residuals <- all_years$residuals
 write_xlsx(df, path = "Data/drift_fence_correlation_residuals.xlsx")
+
+
+# All Years Combined as a linear mixed model
+all_years_lmm <- lmer(log(Drift_Fence_Actual_Count+1) ~ log(Metamorph_Estimate+1) + Year + (1|Pond), data = df2)
+summary(all_years_lmm)
+rsq::rsq.lmm(all_years_lmm)
 
 ## Quadratic model showing residuals vs. depth
 ## This is done to demonstrate the predcitive ability of our metric
